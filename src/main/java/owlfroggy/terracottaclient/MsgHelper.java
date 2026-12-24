@@ -1,5 +1,6 @@
 package owlfroggy.terracottaclient;
 
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.*;
@@ -59,7 +60,9 @@ public class MsgHelper {
      * @param comp The message to send.
      */
     public static void safeMessage(Component comp) {
-        queuedChatMessages.add(comp);
+        synchronized (queuedChatMessages) {
+            queuedChatMessages.add(comp);
+        }
     }
     /** Like safeMessage, but it also appends the terracotta logo to the start of `comp` **/
     public static void safeTCMessage(Component comp) {
@@ -71,7 +74,7 @@ public class MsgHelper {
     }
 
     public static void initSafeMessenger() {
-        LevelRenderEvents.END_MAIN.register(worldRenderContext -> {
+        ClientTickEvents.END_CLIENT_TICK.register(worldRenderContext -> {
             if (TCClient.MCI.player == null) return;
 
             Component[] messagesFrozen = MsgHelper.queuedChatMessages.toArray(new Component[0]);
