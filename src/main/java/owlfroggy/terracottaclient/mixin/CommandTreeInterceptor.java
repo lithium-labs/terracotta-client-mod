@@ -6,7 +6,10 @@ import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.commands.SuggestionBox;
 import net.minecraft.commands.suggestions.SuggestionContext;
 import net.minecraft.network.protocol.game.ClientboundCommandsPacket;
+import org.slf4j.Logger;
+import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
@@ -17,9 +20,7 @@ public class CommandTreeInterceptor {
     @Inject(
         method = "handleCommands",
         at = @At(
-            value = "INVOKE",
-            target = "Lnet/minecraft/network/protocol/PacketUtils;ensureRunningOnSameThread(Lnet/minecraft/network/protocol/Packet;Lnet/minecraft/network/PacketListener;Lnet/minecraft/network/PacketProcessor;)V",
-            shift = At.Shift.AFTER
+            value = "TAIL"
         )
     )
     private void onCommandTreeReceived(ClientboundCommandsPacket packet, CallbackInfo ci) {
